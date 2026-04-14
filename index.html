@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>BoneScan AI</title>
+
+<style>
+body {
+    background: #0f0f0f;
+    color: white;
+    font-family: Arial;
+    text-align: center;
+    padding: 20px;
+}
+
+.container {
+    background: #1c1c1c;
+    padding: 20px;
+    border-radius: 15px;
+}
+
+button {
+    background: white;
+    color: black;
+    padding: 10px;
+    border-radius: 10px;
+}
+
+img {
+    max-width: 100%;
+    margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🦴 BoneScan AI</h1>
+
+<div class="container">
+
+<input type="file" id="fileInput"><br>
+
+<img id="preview"><br>
+
+<button onclick="analizar()">Analizar</button>
+
+<p id="resultado"></p>
+
+</div>
+
+<script>
+
+document.getElementById("fileInput").addEventListener("change", function(e){
+    const file = e.target.files[0];
+    const reader = new FileReader();
+
+    reader.onload = function(){
+        document.getElementById("preview").src = reader.result;
+    }
+
+    if(file) reader.readAsDataURL(file);
+});
+
+async function analizar(){
+    const file = document.getElementById("fileInput").files[0];
+
+    if(!file){
+        alert("Sube una imagen");
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    document.getElementById("resultado").innerText = "Analizando...";
+
+    const res = await fetch("http://127.0.0.1:8000/analizar", {
+        method: "POST",
+        body: formData
+    });
+
+    const data = await res.json();
+
+    document.getElementById("resultado").innerText =
+        "Probabilidad de fractura: " + data.probabilidad.toFixed(2);
+}
+
+</script>
+
+</body>
+</html>
